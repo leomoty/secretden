@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bracket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   EDIT THIS SECTION
+   One entry per line, in seed order (line 1 plays line 2, 3 plays 4...).
+   Format:   Name | first detail | second detail
+   The first detail sets the entry's color; the second sets its symbol.
+   Either detail can be left off (or leave the second label empty to skip
+   symbols entirely). A first-detail value used by fewer than GROUP_BELOW
+   entries is colored as "Other"; hovering an entry still shows its value. Don't use | or the ` character in names.
+   The number of entries must be a power of two (32, 64, 128...).
+   Changing a name makes earlier bracket codes stop loading, so lock the
+   names before sharing. Details can be changed freely.
+   ===================================================================== */
+const PAGE_TITLE = 'Holiday Movie Bracket';
+const DETAIL_1_LABEL = 'Holiday';
+const DETAIL_2_LABEL = '';
+const GROUP_BELOW = 2;            // set to 1 to give every value its own color
+const OTHER_LABEL = 'Other';
+// Optional fixed colors for particular values; anything not listed gets one automatically
+const COLORS = {
+  "Christmas": "#D9443B",
+  "Halloween": "#F28C28",
+  "Thanksgiving": "#9C6B3C",
+  "New Year's Eve": "#E3B92B",
+  "Independence Day": "#3F7FE0",
+  "St. Patrick's Day": "#3FAE5A",
+  "Día de los Muertos": "#2FAFA0",
+  "Hanukkah": "#7FB8F0",
+  "Easter": "#A98BE8",
+  "Valentine's Day": "#F07AA8",
+};
+const ENTRIES = `
+Hocus Pocus | Halloween
+Dr. Seuss' The Grinch (2018) | Christmas
+Fred Claus | Christmas
+Eyes Wide Shut | Christmas
+Trading Places | Christmas
+Rio | Carnival
+It's a Wonderful Life | Christmas
+Twilight Breaking Dawn pt 2 | Christmas
+E.T. | Halloween
+Nightmare Before Christmas | Christmas
+Beerfest | Oktoberfest
+Rise of the Guardians | Easter
+Round and Round | Hanukkah
+Bad Santa | Christmas
+Red One | Christmas
+The Christmas Chronicles | Christmas
+Coco | Día de los Muertos
+House on the Haunted Hill | Halloween
+Prep & Landing (animated series) | Christmas
+Friday the 13th | Friday the 13th
+The Princess Switch | Christmas
+Paul Blart | Thanksgiving
+Mean Girls | Mean Girls Day
+A Very Merry Cricket | Christmas
+Addams Family | Halloween
+Muppets Christmas Carol | Christmas
+George C. Scott Christmas Carol (1984) | Christmas
+8-Bit Christmas | Christmas
+Mr. Bean's Holiday | Vacation
+The Polar Express | Christmas
+13 Ghosts | Halloween
+Die Hard | Christmas
+A Charlie Brown Christmas | Christmas
+Jack Frost 2 | Christmas
+Spirited | Christmas
+Sleepless in Seattle | Valentine's Day
+Annabelle's Wish | Christmas
+Four Christmases | Christmas
+Frosty the Snowman | Christmas
+Gremlins | Christmas
+The Santa Clause | Christmas
+Klaus | Christmas
+A Christmas Story | Christmas
+Patrick Stewart Christmas Carol | Christmas
+Silent Night, Deadly Night | Christmas
+The Ref | Christmas
+Christmas with the Kranks | Christmas
+How the Grinch Stole Christmas! (1966) | Christmas
+The Hogfather | Christmas
+Charlie Brown Thanksgiving | Thanksgiving
+Home Alone 2 | Christmas
+Tokyo Godfathers | Christmas
+The Holiday | Christmas
+Krampus | Christmas
+Daddy's Home 2 | Christmas
+Jack Frost | Christmas
+Pilgrim | Thanksgiving
+Addams Family Values | Thanksgiving
+Rudolph the Red Nosed Reindeer (stop motion) | Christmas
+Miracle on 34th Street | Christmas
+Forrest Gump | New Year's Eve
+V for Vendetta | Guy Fawkes Night
+Leprechaun In the Hood | St. Patrick's Day
+The Santa Clause 2 | Christmas
+Halloween | Halloween
+Boondock Saints | St. Patrick's Day
+The Book of Life | Día de los Muertos
+Little Women | Christmas
+Deck the Halls | Christmas
+It's the Great Pumpkin, Charlie Brown | Halloween
+Hellraiser | Halloween
+Independence Day | Independence Day
+The Sandlot | Independence Day
+Trick 'r Treat | Halloween
+Godzilla vs Hedorah | Japanese Labor Thanksgiving Day
+Leprechaun | St. Patrick's Day
+When Harry Met Sally | New Year's Eve
+Alvin and the Chipmunks | Christmas
+The Passion of the Christ | Easter
+Rocky | Thanksgiving
+Scrooged | Christmas
+Scary Godmother | Halloween
+Edward Scissorhands | Christmas
+Home Alone 1 | Christmas
+Guardians of the Galaxy Holiday Special | Christmas
+A Very Harold & Kumar 3D Christmas | Christmas
+I Believe in Santa | Christmas
+The Godfather | Christmas
+Love Actually | Christmas
+The Nutcracker (1993) | Christmas
+Eurovision Song Contest | Eurovision
+The Year Without Santa Claus (stop motion) | Christmas
+Elf | Christmas
+Hot Frosty | Christmas
+Iron Man 3 | Christmas
+Halloweentown | Halloween
+Thankskilling | Thanksgiving
+White Christmas | Christmas
+The Purge | The Purge
+Batman Returns | Christmas
+Ghostbusters 2 | New Year's Eve
+Eternal Sunshine of the Spotless Mind | Valentine's Day
+Santa Claus is Comin' to Town (stop motion) | Christmas
+The Crow | Halloween
+Falling for Christmas (with Lindsay Lohan) | Christmas
+12 Days of Snoopy | Christmas
+Casper | Halloween
+Dutch | Thanksgiving
+The Campaign | Election Day
+The Cutting Edge | New Year's Eve
+Groundhog Day | Groundhog Day
+Planes, Trains and Automobiles | Thanksgiving
+Yule Log | Christmas
+Olive the Other Reindeer | Christmas
+A Christmas Carol (Disney Animated) | Christmas
+Jingle All the Way | Christmas
+Midsommar | Midsommar
+Jaws | Independence Day
+Violent Night | Christmas
+Ernest Saves Christmas | Christmas
+Star Wars Holiday Special | Christmas
+Eight Crazy Nights | Hanukkah
+Harry Potter and the Philosopher's Stone | Christmas
+A Madea Christmas | Christmas
+You've Got Mail | Thanksgiving
+How the Grinch Stole Christmas (Jim Carrey) | Christmas
+National Lampoons Christmas Vacation | Christmas
+Jingle Jangle | Christmas
+`;
+/* ===================== end of editable section ===================== */
+</script>
+<style>
+:root{
+  --bg:#E9F3EE; --surface:#FFFFFF; --ink:#2B1D3A; --muted:#6B607C; --line:#B4A9C2;
+  --cherry:#D6336C; --cherry-ink:#FFFFFF;
+  --slot-w:176px; --slot-h:38px; --cell:46px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1524; --surface:#2A2135; --ink:#F2ECF7; --muted:#A99CBA; --line:#56496A;
+    --cherry:#FF5C8F; --cherry-ink:#1B1524; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1524; --surface:#2A2135; --ink:#F2ECF7; --muted:#A99CBA; --line:#56496A;
+  --cherry:#FF5C8F; --cherry-ink:#1B1524; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.3}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.status{margin:0;color:var(--muted);font-size:14px;flex:1 1 320px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--ink)}
+.zoom{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.error{margin:20px;padding:16px;border-radius:12px;background:var(--surface);border:1.5px solid var(--cherry);max-width:60ch}
+
+.wrap{overflow:auto;padding:28px 20px 48px}
+.sizer{position:relative}
+.board{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:30px;padding:8px}
+.lines{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.lines path{fill:none;stroke:var(--line);stroke-width:2}
+.lines path.hot{stroke:var(--cherry);stroke-width:3}
+
+.col{display:flex;flex-direction:column;width:var(--slot-w)}
+.slots{height:calc(var(--half) * var(--cell));display:flex;flex-direction:column}
+.cell{flex:1;display:flex;align-items:center}
+
+.slot{width:100%;height:var(--slot-h);display:flex;align-items:center;gap:7px;padding:3px 9px 3px 5px;border-radius:9px;text-align:left;position:relative;z-index:1;border:1.5px solid var(--line);background:color-mix(in srgb, var(--tint, var(--surface)) 20%, var(--surface))}
+.slot:disabled{cursor:default}
+.slot.empty{background:transparent;border-style:dashed}
+.slot.won{border-color:var(--cherry);box-shadow:0 0 0 1.5px var(--cherry)}
+.slot.won .name{font-weight:600}
+.slot.out{opacity:.4}
+.slot.out .name{text-decoration:line-through}
+.right .slot{flex-direction:row-reverse;padding:3px 5px 3px 9px;text-align:right}
+.swatch{flex:none;width:7px;height:24px;border-radius:4px}
+.swatch.none,.slot.empty .swatch{background:transparent}
+.sym{font-size:1.15em;font-weight:700;margin-left:3px;vertical-align:-.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 28px;padding:4px 20px 0;font-size:14px}
+.legend:empty{display:none}
+.lg-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.lg-label{font-weight:600}
+.lg-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg-chip{width:14px;height:14px;border-radius:4px;flex:none}
+.lg-sym{font-weight:700;font-size:17px;min-width:12px;text-align:center}
+.name{overflow:hidden;min-width:0;font-size:13.5px;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+
+.center{display:flex;flex-direction:column}
+.center .slots{justify-content:center;align-items:center}
+.final-row{display:flex;align-items:center;gap:30px}
+.final-row .slot{width:var(--slot-w)}
+.champ{width:var(--slot-w);position:relative;z-index:1}
+.champ-label{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;font-size:15px;font-weight:600}
+
+.primary{background:var(--cherry);color:var(--cherry-ink);border-color:var(--cherry);font-weight:600}
+.primary:hover:not(:disabled){border-color:var(--cherry);filter:brightness(1.08)}
+.panel{position:relative;margin:4px 20px 8px;padding:16px 18px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;max-width:720px}
+.panel-title{margin:0 0 10px;font-weight:600}
+.hint{margin:-4px 0 10px;color:var(--muted);font-size:14px;line-height:1.45;padding-right:70px}
+.hint.bad{color:var(--cherry);font-weight:600;margin:8px 0 0}
+.hint:empty{display:none}
+.danger{background:var(--cherry);color:var(--cherry-ink);border-color:var(--cherry)}
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;min-width:0;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.close{position:absolute;top:12px;right:12px;padding:4px 12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:min(90vw,520px);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+body.clean .panel{display:none}
+.show-controls{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;opacity:.7}
+body.clean .bar{display:none}
+body.clean .show-controls{display:block}
+</style>
+</head>
+<body>
+<header class="bar">
+  <p class="status" id="status"></p>
+  <div class="tools">
+    <button id="exportBtn" class="primary">Get my code</button>
+    <button id="importBtn">Load a code</button>
+    <button id="resetBtn">Clear my picks</button>
+    <label class="zoom">Zoom
+      <select id="zoom">
+        <option value="fit">Fit</option><option value="0.5">50%</option>
+        <option value="0.75">75%</option><option value="1">100%</option>
+      </select>
+    </label>
+    <button id="themeBtn"></button>
+    <button id="cleanBtn">Hide controls</button>
+  </div>
+</header>
+<section id="codePanel" class="panel" hidden>
+  <div id="exportView">
+    <p class="panel-title">Your bracket code</p>
+    <p class="hint" id="exportHint"></p>
+    <div class="code-row"><input id="codeOut" readonly spellcheck="false" aria-label="Your bracket code"><button id="copyBtn" class="primary">Copy</button></div>
+  </div>
+  <div id="importView">
+    <p class="panel-title">Load a bracket code</p>
+    <div class="code-row"><input id="codeIn" spellcheck="false" placeholder="Paste a code here" aria-label="Bracket code to load"><button id="loadBtn" class="primary">Load</button></div>
+    <p class="hint bad" id="importErr"></p>
+  </div>
+  <button id="closePanel" class="close">Close</button>
+</section>
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+<section class="legend" id="legend" aria-label="Legend"></section>
+<main class="wrap" id="wrap"><div class="sizer" id="sizer"><div id="board" class="board"></div></div></main>
+<button id="showBtn" class="show-controls">Show controls</button>
+
+<script>
+const entries = ENTRIES.split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+  const [name, d1 = '', d2 = ''] = line.split('|').map(s => s.trim());
+  return { name, d1, d2 };
+});
+document.title = PAGE_TITLE;
+// Colors for the first detail and symbols for the second, assigned in order of first appearance
+const PALETTE = ['#E8594F','#3F8FE0','#5DB653','#F29E38','#8B6CE0','#2FAFA0','#D65DB1','#E6C229','#9C7552','#7D8796','#B8D44A','#5BC8E8'];
+const SYMBOLS = ['*','†','‡','§','¶','‖','#','◊','♦','♣','♠','♥'];
+const d1Count = {};
+entries.forEach(e => { if (e.d1) d1Count[e.d1] = (d1Count[e.d1] || 0) + 1; });
+const isOther = d => d && d1Count[d] < GROUP_BELOW;
+// Legend order: most common first, "Other" last
+const d1List = Object.keys(d1Count).filter(d => !isOther(d)).sort((a, b) => d1Count[b] - d1Count[a]);
+const hasOther = Object.keys(d1Count).some(isOther);
+const OTHER_COLOR = '#8A8F99';
+const autoColors = PALETTE.filter(c => !Object.values(COLORS).includes(c));
+const colorMap = {};
+let ai = 0;
+d1List.forEach(d => { colorMap[d] = COLORS[d] || autoColors[ai++ % autoColors.length]; });
+const d2List = [...new Set(entries.map(e => e.d2).filter(Boolean))];
+const colorOf = d => !d ? null : isOther(d) ? (COLORS[OTHER_LABEL] || OTHER_COLOR) : colorMap[d];
+const symbolOf = d => { if (!d || !DETAIL_2_LABEL) return ''; const i = d2List.indexOf(d); return i < SYMBOLS.length ? SYMBOLS[i] : String(i - SYMBOLS.length + 1); };
+if (d1List.length > PALETTE.length + Object.keys(COLORS).length) console.warn(`${d1List.length} different ${DETAIL_1_LABEL} values but only ${PALETTE.length} colors, so some colors repeat.`);
+const N = entries.length;
+const ROUNDS = Math.round(Math.log2(N));
+document.documentElement.style.setProperty('--half', N / 2);
+const $ = id => document.getElementById(id);
+const board = $('board'), sizer = $('sizer'), wrap = $('wrap');
+
+
+const SIG = entries.map(e => e.name).join('|');
+// Short fingerprint of the entry list, so a code from a different bracket is rejected
+const FP = (() => { let h = 2166136261; for (const c of SIG){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).padStart(7, '0').slice(-6); })();
+const KEY = 'bracket-picks-' + FP;
+
+function blankRounds(){
+  const r = [];
+  for (let k = 0; k <= ROUNDS; k++) r.push(new Array(N >> k).fill(null));
+  r[0] = [...Array(N).keys()];
+  return r;
+}
+let state = { rounds: blankRounds(), zoom: 'fit' };
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && s.sig === SIG && Array.isArray(s.rounds) && s.rounds.length === ROUNDS + 1) state = s;
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({ ...state, sig: SIG })); }catch(e){} }
+function hasResults(){ return state.rounds.slice(1).some(r => r.some(v => v != null)); }
+
+function clearFrom(k, j){
+  const v = state.rounds[k][j];
+  state.rounds[k][j] = null;
+  if (v != null && k < ROUNDS && state.rounds[k+1][j >> 1] === v) clearFrom(k+1, j >> 1);
+}
+function pick(k, i){
+  const e = state.rounds[k][i], p = i >> 1;
+  if (e == null || k >= ROUNDS) return;
+  if (state.rounds[k+1][p] === e) clearFrom(k+1, p);
+  else {
+    if (state.rounds[k+1][p] != null) clearFrom(k+1, p);
+    state.rounds[k+1][p] = e;
+  }
+  save(); render();
+}
+
+function swatchEl(entry){
+  const s = document.createElement('span');
+  s.className = 'swatch';
+  const c = entry && colorOf(entry.d1);
+  if (c) s.style.background = c; else s.classList.add('none');
+  return s;
+}
+function slotEl(k, i){
+  const e = state.rounds[k][i];
+  const b = document.createElement('button');
+  b.className = 'slot';
+  b.dataset.k = k; b.dataset.i = i;
+  const nameSpan = document.createElement('span'); nameSpan.className = 'name';
+  if (e == null){
+    b.classList.add('empty'); b.disabled = true;
+    b.append(swatchEl(null), nameSpan);
+    return b;
+  }
+  const ent = entries[e], name = ent.name;
+  nameSpan.textContent = name;
+  const sym = symbolOf(ent.d2);
+  if (sym){ const sup = document.createElement('span'); sup.className = 'sym'; sup.textContent = sym; nameSpan.append(sup); }
+  const col = colorOf(ent.d1);
+  if (col) b.style.setProperty('--tint', col);
+  b.append(swatchEl(ent), nameSpan);
+  if (k < ROUNDS){
+    const next = state.rounds[k+1][i >> 1];
+    if (next === e){ b.classList.add('won'); b.setAttribute('aria-label', name + ', advanced. Activate to undo.'); }
+    else if (next != null) b.classList.add('out');
+    if (state.rounds[k][i ^ 1] == null) b.disabled = true;
+    else if (next !== e) b.setAttribute('aria-label', 'Advance ' + name);
+  } else b.disabled = true;
+  b.title = name + ([ent.d1, ent.d2].filter(Boolean).length ? ' (' + [ent.d1, ent.d2].filter(Boolean).join(', ') + ')' : '');
+  return b;
+}
+function column(k, from, to, side){
+  const c = document.createElement('div'); c.className = 'col ' + side;
+  const body = document.createElement('div'); body.className = 'slots';
+  for (let i = from; i < to; i++){
+    const cell = document.createElement('div'); cell.className = 'cell';
+    cell.append(slotEl(k, i)); body.append(cell);
+  }
+  c.append(body);
+  return c;
+}
+function render(){
+  board.innerHTML = '';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.classList.add('lines'); svg.id = 'lines';
+  board.append(svg);
+  for (let k = 0; k <= ROUNDS - 2; k++) board.append(column(k, 0, (N >> k) / 2, 'left'));
+
+  const center = document.createElement('div'); center.className = 'center';
+  const body = document.createElement('div'); body.className = 'slots';
+  const row = document.createElement('div'); row.className = 'final-row';
+  const fla = document.createElement('div'); fla.className = 'left'; fla.append(slotEl(ROUNDS - 1, 0));
+  const fra = document.createElement('div'); fra.className = 'right'; fra.append(slotEl(ROUNDS - 1, 1));
+  const champ = document.createElement('div'); champ.className = 'champ';
+  const cl = document.createElement('span'); cl.className = 'champ-label'; cl.textContent = 'Champion';
+  champ.append(cl, slotEl(ROUNDS, 0));
+  row.append(fla, champ, fra); body.append(row); center.append(body);
+  board.append(center);
+
+  for (let k = ROUNDS - 2; k >= 0; k--){ const n = N >> k; board.append(column(k, n / 2, n, 'right')); }
+
+  updateStatus();
+  requestAnimationFrame(() => { fitNames(); applyZoom(); drawLines(); });
+}
+function fitNames(){
+  board.querySelectorAll('.name').forEach(n => {
+    n.style.fontSize = ''; n.style.webkitLineClamp = ''; n.style.lineClamp = '';
+    let s = 13.5;
+    while (n.scrollHeight > n.clientHeight + 1 && s > 10.5){ s -= 0.5; n.style.fontSize = s + 'px'; }
+    if (n.scrollHeight > n.clientHeight + 1){
+      n.style.webkitLineClamp = '3'; n.style.lineClamp = '3';
+      s = 11;
+      n.style.fontSize = s + 'px';
+      while (n.scrollHeight > n.clientHeight + 1 && s > 9){ s -= 0.5; n.style.fontSize = s + 'px'; }
+    }
+  });
+}
+function q(k, i){ return board.querySelector(`.slot[data-k="${k}"][data-i="${i}"]`); }
+function rel(el){
+  const br = board.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const s = br.width / board.offsetWidth || 1;
+  return { l:(r.left - br.left) / s, r:(r.right - br.left) / s, cy:((r.top + r.bottom) / 2 - br.top) / s };
+}
+function drawLines(){
+  const svg = $('lines'); if (!svg) return;
+  svg.setAttribute('width', board.offsetWidth); svg.setAttribute('height', board.offsetHeight);
+  let base = '', hot = '';
+  for (let k = 0; k <= ROUNDS - 2; k++){
+    const n = N >> k;
+    for (let p = 0; p < n / 2; p++){
+      const A = rel(q(k, 2*p)), B = rel(q(k, 2*p + 1)), D = rel(q(k+1, p));
+      const left = 2*p < n / 2;
+      const sx = left ? Math.max(A.r, B.r) : Math.min(A.l, B.l);
+      const dx = left ? D.l : D.r;
+      const mx = (sx + dx) / 2;
+      base += `M${sx} ${A.cy}H${mx}V${B.cy}M${sx} ${B.cy}H${mx}M${mx} ${D.cy}H${dx}`;
+      const w = state.rounds[k+1][p];
+      if (w != null){
+        const wy = state.rounds[k][2*p] === w ? A.cy : B.cy;
+        hot += `M${sx} ${wy}H${mx}V${D.cy}H${dx}`;
+      }
+    }
+  }
+  const L = rel(q(ROUNDS - 1,0)), R = rel(q(ROUNDS - 1,1)), C = rel(board.querySelector('.champ'));
+  base += `M${L.r} ${L.cy}H${C.l}M${R.l} ${R.cy}H${C.r}`;
+  const champ = state.rounds[ROUNDS][0];
+  if (champ != null) hot += state.rounds[ROUNDS - 1][0] === champ ? `M${L.r} ${L.cy}H${C.l}` : `M${R.l} ${R.cy}H${C.r}`;
+  svg.innerHTML = `<path d="${base}"></path><path class="hot" d="${hot}"></path>`;
+}
+function updateStatus(){
+  let done = 0;
+  for (let k = 1; k <= ROUNDS; k++) done += state.rounds[k].filter(v => v != null).length;
+  const champ = state.rounds[ROUNDS][0];
+  $('status').textContent = champ != null
+    ? `All ${N - 1} picks made.`
+    : `${done} of ${N - 1} picks made. Click an entry to move it on, and click it again to undo.`;
+}
+function applyZoom(){
+  const z = state.zoom || 'fit';
+  $('zoom').value = z;
+  const w = board.offsetWidth, h = board.offsetHeight;
+  let s = z === 'fit' ? Math.min(1, (wrap.clientWidth - 40) / w) : parseFloat(z);
+  s = Math.max(s, 0.2);
+  board.style.transform = `scale(${s})`;
+  sizer.style.width = (w * s) + 'px';
+  sizer.style.height = (h * s) + 'px';
+}
+
+if (N < 4 || (N & (N - 1)) !== 0){
+  document.body.innerHTML = `<div class="error">A bracket needs a power-of-two number of entries (32, 64, 128…), but this one has ${N}.</div>`;
+} else {
+  $('zoom').addEventListener('change', e => { state.zoom = e.target.value; save(); applyZoom(); });
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { applyZoom(); drawLines(); }, 120); });
+  if (document.fonts) document.fonts.ready.then(() => { fitNames(); applyZoom(); drawLines(); });
+  window.addEventListener('load', () => { applyZoom(); drawLines(); });
+  board.addEventListener('click', e => {
+    const b = e.target.closest('.slot'); if (!b || b.disabled) return;
+    pick(+b.dataset.k, +b.dataset.i);
+  });
+  // Two-click confirm built into the button, since some previews block pop-up dialogs
+  let resetArmed = null;
+  $('resetBtn').addEventListener('click', () => {
+    const btn = $('resetBtn');
+    if (!hasResults()) return;
+    if (!resetArmed){
+      btn.textContent = 'Click again to clear'; btn.classList.add('danger');
+      resetArmed = setTimeout(() => { resetArmed = null; btn.textContent = 'Clear my picks'; btn.classList.remove('danger'); }, 3000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null;
+    btn.textContent = 'Clear my picks'; btn.classList.remove('danger');
+    state.rounds = blankRounds(); save(); render();
+  });
+  $('cleanBtn').addEventListener('click', () => { document.body.classList.add('clean'); applyZoom(); drawLines(); });
+  $('showBtn').addEventListener('click', () => { document.body.classList.remove('clean'); applyZoom(); drawLines(); });
+  /* ---------- export / import ----------
+     Each match gets a 2-bit value: 0 = not picked yet, 1 = first entry
+     advanced, 2 = second entry advanced. Matches are listed round by round,
+     top to bottom, then packed into bytes and written as base64 (no
+     underscores, so Discord's italics can't mangle a pasted code). */
+  const MATCHES = N - 1;
+  function encode(){
+    const digits = [];
+    for (let k = 0; k < ROUNDS; k++){
+      const cur = state.rounds[k], nxt = state.rounds[k + 1];
+      for (let m = 0; m < nxt.length; m++){
+        const w = nxt[m];
+        digits.push(w == null ? 0 : (w === cur[2 * m] ? 1 : 2));
+      }
+    }
+    const bytes = [];
+    for (let i = 0; i < digits.length; i += 4){
+      bytes.push((digits[i] << 6) | ((digits[i+1] || 0) << 4) | ((digits[i+2] || 0) << 2) | (digits[i+3] || 0));
+    }
+    const b64 = btoa(String.fromCharCode(...bytes)).replace(/=+$/, '');
+    return FP + '-' + b64;
+  }
+  function decode(code){
+    code = code.trim().replace(/^`+|`+$/g, '').trim();
+    const dash = code.indexOf('-');
+    if (dash < 0) throw new Error('That doesn’t look like a bracket code.');
+    if (code.slice(0, dash) !== FP) throw new Error('That code is for a different bracket.');
+    let b64 = code.slice(dash + 1).replace(/\s/g, '');
+    while (b64.length % 4) b64 += '=';
+    let bin;
+    try { bin = atob(b64); } catch (e) { throw new Error('That code is damaged. Try copying it again.'); }
+    const digits = [];
+    for (const ch of bin){ const b = ch.charCodeAt(0); digits.push(b >> 6, (b >> 4) & 3, (b >> 2) & 3, b & 3); }
+    if (digits.length < MATCHES) throw new Error('That code is incomplete. Try copying it again.');
+    const rounds = blankRounds();
+    let d = 0;
+    for (let k = 0; k < ROUNDS; k++){
+      for (let m = 0; m < rounds[k + 1].length; m++, d++){
+        const v = digits[d];
+        if (v === 0) continue;
+        const pick = rounds[k][2 * m + (v === 1 ? 0 : 1)];
+        if (v > 2 || pick == null) throw new Error('That code has a pick that doesn’t add up. Try copying it again.');
+        rounds[k + 1][m] = pick;
+      }
+    }
+    return rounds;
+  }
+  function picksMade(){ let n = 0; for (let k = 1; k <= ROUNDS; k++) n += state.rounds[k].filter(v => v != null).length; return n; }
+  let toastTimer;
+  function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3500); }
+  function openPanel(which){
+    $('codePanel').hidden = false;
+    $('exportView').hidden = which !== 'export';
+    $('importView').hidden = which !== 'import';
+    if (which === 'export'){
+      const n = picksMade();
+      $('codeOut').value = encode();
+      $('exportHint').textContent = n === MATCHES
+        ? ''
+        : `You’ve made ${n} of ${MATCHES} picks.`;
+      $('codeOut').select();
+    } else {
+      $('codeIn').value = ''; $('importErr').textContent = ''; $('codeIn').focus();
+    }
+  }
+  $('exportBtn').addEventListener('click', () => openPanel('export'));
+  $('importBtn').addEventListener('click', () => openPanel('import'));
+  $('closePanel').addEventListener('click', () => { $('codePanel').hidden = true; });
+  $('copyBtn').addEventListener('click', async () => {
+    const v = $('codeOut').value;
+    try { await navigator.clipboard.writeText(v); toast('Code copied.'); }
+    catch (e) { $('codeOut').select(); document.execCommand('copy'); toast('Code copied.'); }
+  });
+  function doLoad(){
+    try {
+      state.rounds = decode($('codeIn').value); save(); render();
+      $('codePanel').hidden = true; toast('Bracket loaded.');
+    } catch (e) { $('importErr').textContent = e.message; }
+  }
+  $('loadBtn').addEventListener('click', doLoad);
+  $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') doLoad(); });
+
+  (function buildLegend(){
+    const L = $('legend');
+    const group = (label, items) => {
+      const g = document.createElement('div'); g.className = 'lg-group';
+      const l = document.createElement('span'); l.className = 'lg-label'; l.textContent = label; g.append(l);
+      items.forEach(it => g.append(it)); L.append(g);
+    };
+    if (d1List.length) group(DETAIL_1_LABEL, d1List.map(d => {
+      const s = document.createElement('span'); s.className = 'lg-item';
+      const c = document.createElement('span'); c.className = 'lg-chip'; c.style.background = colorOf(d);
+      s.append(c, d); return s;
+    }).concat(hasOther ? [(() => {
+      const s = document.createElement('span'); s.className = 'lg-item';
+      const c = document.createElement('span'); c.className = 'lg-chip'; c.style.background = colorOf(Object.keys(d1Count).find(isOther));
+      s.append(c, OTHER_LABEL + ' (hover to see)'); return s;
+    })()] : []));
+    if (d2List.length && DETAIL_2_LABEL) group(DETAIL_2_LABEL, d2List.map(d => {
+      const s = document.createElement('span'); s.className = 'lg-item';
+      const y = document.createElement('span'); y.className = 'lg-sym'; y.textContent = symbolOf(d);
+      s.append(y, d); return s;
+    }));
+  })();
+
+  /* ---------- light / dark toggle (starts from the device setting) ---------- */
+  const THEME_KEY = 'bracket-theme';
+  const sysDark = () => window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  function currentTheme(){ return document.documentElement.dataset.theme || (sysDark() ? 'dark' : 'light'); }
+  function setTheme(th, remember){
+    document.documentElement.dataset.theme = th;
+    $('themeBtn').textContent = th === 'dark' ? 'Light mode' : 'Dark mode';
+    if (remember){ try { localStorage.setItem(THEME_KEY, th); } catch (e) {} }
+  }
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  setTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : currentTheme(), false);
+  $('themeBtn').addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true));
+
+  render();
+}
+</script>
+
+</body>
+</html>
